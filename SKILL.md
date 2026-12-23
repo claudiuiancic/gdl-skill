@@ -65,7 +65,7 @@ All three share the same outer loop:
    installed. `check.py` reads the text; `preview.py` runs the 3D script and reports
    what the geometry actually came out as. Fix every error before compiling. Read the
    warnings — most are real, but some are cases the tools admit they cannot verify.
-5. Compile with `convchecklibrary` (see below) rather than plain `hsf2libpart`, so
+5. Compile with `convertlibrary` (see below) rather than plain `hsf2libpart`, so
    Archicad's own checker runs too, and report the output verbatim. Capture **both
    stdout and stderr**: LP_XMLConverter on macOS writes its diagnostics to stdout, so
    a run that looks silent on stderr may still have failed.
