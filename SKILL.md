@@ -29,6 +29,17 @@ python3 scripts/manual.py --find texture  # search the index
 This needs the PDF in `references/` (see `references/sources.md`). If it is missing,
 say so rather than working from memory.
 
+### Command-specific notes
+
+- `PROJECT2 projection_code, angle, method` — `PROJECT2 3, 270, 2` (top view, hidden
+  lines) is the Reference Guide's own example (p.227-231). A drawn symbol is still the
+  default (`workflows/create.md`); use the projection when the user asks for it. The
+  plain form rules out a background fill; `PROJECT2{2}` allows one through a preceding
+  `[SET] FILL`, but `SET FILL 0` does not work there — reference an actual empty fill.
+  If the user asks for the plain form *and* a background fill, implement both as asked
+  (a separately drawn `POLY2_B` background plus the plain `PROJECT2`) and flag it for
+  visual confirmation in Archicad, rather than dropping the fill or refusing.
+
 ## Pick the path
 
 Three kinds of task, three workflows. Read the one that matches before starting — and
@@ -172,6 +183,26 @@ These come from Graphisoft's Technical Standards; the fuller digest is in
 - `A`, `B` and `ZZYZX` are reserved (2D width, 2D depth, height). If the master script
   redefines `ZZYZX`, mirror it in the parameter script with `PARAMETERS` or the
   settings dialog shows the wrong number.
+- The first time a custom `scripts/ui.gdl` is added to an object, `libpartdata.xml`
+  needs `<Script_UI SectVersion="20" SectionFlags="0" SubIdent="0"/>` too. Without it
+  the object compiles cleanly and Archicad silently never reads the UI script.
+  `A`/`B`/`ZZYZX` need no `UI_INFIELD`: Archicad lists them in its own Geometry panel.
+
+## Interpreting parametrization requests precisely
+
+A vague-sounding request about parameters usually has one specific correct shape.
+Resist the shortcut that "basically" satisfies it:
+
+- **"Adjustable individually for each X"** (each of 3 shelves gets its own mounting
+  height) means N separate named parameters — `shelf1MountZ`, `shelf2MountZ`,
+  `shelf3MountZ` — each declared in `paramlist.xml` and used by its own name in the
+  script. A single shared parameter, or a formula that derives every instance from one
+  value, makes them adjustable *as a group*, the opposite of what was asked.
+- **"Show all the parameters in the interface"**, on an object with no `scripts/ui.gdl`,
+  is a request to write one — `UI_DIALOG` plus a `UI_OUTFIELD`/`UI_INFIELD` pair per
+  custom parameter (Reference Guide p.297-301) — not just to check that nothing carries
+  `ParFlg_Hidden`. Without a `ui.gdl` Archicad falls back to its auto-generated list,
+  which may not be "the interface" the user meant.
 
 ## Compiling is not the same as being placeable
 
@@ -236,9 +267,10 @@ proof — it cannot see materials, hotspots, or whether the shape is the right s
 ## Verification checklist
 
 Before reporting a task as done: the transformation stack balances; every parameter
-referenced in the scripts exists in `libpartdata.xml`; the object has hotspots in
+referenced in the scripts exists in `paramlist.xml`; the object has hotspots in
 both 2D and 3D, otherwise it cannot be manipulated on plan; the plan symbol still
-covers the 3D model; the object recompiles without errors.
+covers the 3D model; the object recompiles without errors; if it has a
+`scripts/ui.gdl`, `libpartdata.xml` declares `Script_UI`.
 
 <!-- TODO: add project-specific checks here as they come up. -->
 
